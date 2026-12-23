@@ -1,47 +1,100 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="zh-CN">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>DYLAN — never down, ever dawn.</title>
-  <meta name="description" content="DYLAN (@downdawn) — never down, ever dawn. Interactive WebGL Dawn Eclipse." />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Pelican Ride 3D — 鹈鹕骑车海滨大冒险 · Dylan</title>
+  <meta name="description" content="3D Three.js procedural Pelican Riding a Bicycle boardwalk game by Dylan (@downdawn)." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;1,400;1,500&family=JetBrains+Mono:wght@300;400&family=Syne:wght@500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=JetBrains+Mono:wght@500;700&family=Noto+Sans+SC:wght@500;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="./styles.css" />
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js"
+      }
+    }
+  </script>
 </head>
 <body>
-  <canvas id="glCanvas" aria-label="Ever Dawn real-time WebGL solar eclipse over dark ocean"></canvas>
+  <div id="sceneHost" aria-label="3D 鹈鹕骑车游戏场景"></div>
 
-  <main class="hud" id="hudLayer">
-    <header class="corner top-left">
-      <span class="mono-mark">XIAMEN</span>
-      <span class="mono-sep">/</span>
-      <span class="mono-mark">24.48°N 118.09°E</span>
-    </header>
-
-    <div class="corner top-right">
-      <button id="audioToggle" class="hud-btn" type="button" aria-pressed="false">
-        <span class="pulse-dot" id="audioDot" aria-hidden="true"></span>
-        <span id="audioText">AUDIO · OFF</span>
-      </button>
+  <!-- 顶部极简 HUD -->
+  <header class="hud-top">
+    <div class="hud-brand">
+      <a class="brand-pill" href="https://github.com/downdawn" target="_blank" rel="noopener noreferrer">
+        <span class="dot"></span>
+        <strong>Pelican Ride 3D</strong>
+        <span class="by">by @downdawn</span>
+      </a>
     </div>
 
-    <section class="centerpiece" aria-label="Identity">
-      <h1 class="wordmark">DYLAN</h1>
-      <p class="motto">never down, ever dawn.</p>
-    </section>
-
-    <footer class="corner bottom-left">
-      <a class="hud-link" href="https://github.com/downdawn" target="_blank" rel="noopener noreferrer">GITHUB</a>
-      <span class="mono-sep">/</span>
-      <a class="hud-link" href="mailto:downdawn22@gmail.com">DOWNDAWN22@GMAIL.COM</a>
-    </footer>
-
-    <div class="corner bottom-right">
-      <span class="mono-mark hint-text" id="interactHint">HOLD TO IGNITE · SCROLL TO SHIFT</span>
+    <div class="hud-stats" id="hudStats">
+      <div class="stat-chip">
+        <span class="stat-k">距离</span>
+        <strong id="distVal" class="mono">0m</strong>
+      </div>
+      <div class="stat-chip accent">
+        <span class="stat-k">🐟 吃鱼</span>
+        <strong id="fishVal" class="mono">0</strong>
+      </div>
+      <div class="stat-chip">
+        <span class="stat-k">纪录</span>
+        <strong id="bestVal" class="mono">0</strong>
+      </div>
     </div>
-  </main>
+
+    <div class="hud-controls">
+      <button type="button" class="pill-btn" id="camBtn" title="切换视角 (C)">视角：追尾</button>
+      <button type="button" class="pill-btn" id="wardrobeBtn" title="解锁与穿戴装扮">装扮</button>
+      <button type="button" class="pill-btn" id="bellBtn" title="按车铃 (B)">叮当铃</button>
+      <button type="button" class="pill-btn" id="soundBtn" aria-pressed="true" title="开关音效">音效开</button>
+    </div>
+  </header>
+
+  <!-- 飘字提示 -->
+  <div class="toast-banner" id="toastBanner" hidden></div>
+
+  <!-- 装扮抽屉 -->
+  <aside class="wardrobe-panel" id="wardrobePanel" hidden>
+    <div class="wardrobe-head">
+      <strong>鹈鹕衣橱</strong>
+      <span class="mono" id="totalFishLabel">累计 0 🐟</span>
+      <button type="button" class="close-x" id="closeWardrobe" aria-label="关闭">×</button>
+    </div>
+    <div class="wardrobe-list" id="wardrobeList"></div>
+  </aside>
+
+  <!-- 开局 / 结束浮层 -->
+  <div class="center-overlay" id="menuOverlay">
+    <div class="menu-card">
+      <div class="menu-eyebrow mono">THREE.JS 3D · ZERO EXTERNAL ASSETS</div>
+      <h1 id="menuTitle">鹈鹕骑车 3D</h1>
+      <p id="menuDesc">
+        全代码 3D 程序化建模的海滨木栈道骑行：逆向运动学脚踏、动态海浪与阳光阴影。吃小鱼躲螃蟹，累计吃鱼解锁墨镜、围巾与王冠！
+      </p>
+
+      <div class="key-guide">
+        <span><kbd>←</kbd> <kbd>→</kbd> 或 <kbd>A</kbd> <kbd>D</kbd> 变道</span>
+        <span><kbd>Space</kbd> / <kbd>↑</kbd> 翘头跳跃</span>
+        <span><kbd>B</kbd> 按铃</span>
+        <span><kbd>C</kbd> 切特写视角</span>
+      </div>
+
+      <div class="menu-actions">
+        <button type="button" class="play-btn" id="playBtn">开始骑行</button>
+        <a class="ghost-btn" href="https://github.com/downdawn" target="_blank" rel="noopener noreferrer">返回 GitHub 主页</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- 触屏 / 鼠标快捷控制条（仅游玩时低存在感显示） -->
+  <div class="touch-bar" id="touchBar" hidden>
+    <button type="button" class="touch-btn" id="btnLeft">← 左转</button>
+    <button type="button" class="touch-btn jump" id="btnJump">↑ 跳跃</button>
+    <button type="button" class="touch-btn" id="btnRight">右转 →</button>
+  </div>
 
   <script type="module" src="./js/main.js"></script>
 </body>

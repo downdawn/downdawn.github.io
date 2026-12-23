@@ -1,8 +1,7 @@
-# EVER DAWN (`downdawn.github.io`)
+# Pelican Ride 3D (`downdawn.github.io`)
 
-Real-time WebGL GLSL solar eclipse over procedural obsidian ocean.
+A 100% procedural Three.js 3D boardwalk cycling game inspired by the AI *"pelican riding a bicycle"* benchmark.
 
-- Drag pointer for subtle optical parallax
-- Hold pointer to ignite Dawn Surge
-- Scroll to shift solar elevation
-- Optional ambient cinema drone synthesizer (Web Audio)
+- Procedural 3D beach cruiser, wooden boardwalk, animated ocean waves & soft shadows
+- Real-time 2-bone Inverse Kinematics (IK) locking the pelican's webbed feet onto spinning pedals
+- Collect fish, dodge crabs & boardwalk barriers, ring the bike bell, and unlock wearable accessories
