@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dylan · Ever Dawn Lab — 厦门破晓岛 · 代码占卜 · 鹈鹕骑车</title>
+  <meta name="description" content="never down ever dawn — Dylan 的 GitHub 破晓互动实验场：可操控 24 小时厦门破晓岛、GitHub 代码破晓占卜名片工坊、以及 60fps 鹈鹕骑车环岛冲刺。" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Noto+Sans+SC:wght@400;500;700&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <a class="brand" href="#island" aria-label="Ever Dawn 回到顶部">
+        <span class="brand-mark" aria-hidden="true"></span>
+        <span class="brand-name">Dylan</span>
+        <span class="brand-sub">never down ever dawn</span>
+      </a>
+
+      <nav class="nav-links" aria-label="主导航">
+        <a href="#island">破晓岛</a>
+        <a href="#oracle">代码占卜</a>
+        <a href="#pelican">鹈鹕骑车</a>
+        <a href="#works">代表作</a>
+      </nav>
+
+      <div class="topbar-actions">
+        <button id="themeToggle" class="icon-btn" type="button" aria-label="切换亮暗主题" title="切换亮/暗主题">
+          <span class="theme-icon" aria-hidden="true">☀</span>
+          <span class="theme-label">海盐亮</span>
+        </button>
+        <a class="ghost-link" href="https://github.com/downdawn" target="_blank" rel="noopener noreferrer">GitHub</a>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- 舞台一：可操控 24h 厦门破晓岛 -->
+    <section id="island" class="hero-section">
+      <div class="container">
+        <div class="hero-header">
+          <div class="hero-copy">
+            <h1>把一座会呼吸的厦门破晓岛，装进你的 GitHub 主页</h1>
+            <p class="hero-lead">
+              拉动时间轴看海面走向日出；点海面激起涟漪、点灯塔或小屋控灯，点礁石小人和飞过海面的鹈鹕还有彩蛋。
+            </p>
+          </div>
+          <div class="hero-status" aria-live="polite">
+            <span class="status-dot" id="weatherDot"></span>
+            <span id="xiamenClock" class="mono">06:30</span>
+            <span class="sep">/</span>
+            <span id="weatherReadout">厦门 23°C 晴朗海风</span>
+          </div>
+        </div>
+
+        <div class="island-stage-wrap" id="islandParallax">
+          <div class="island-stage" id="islandCanvasHost">
+            <!-- 动态可控 SVG 破晓岛由 island.js 渲染 -->
+          </div>
+          <div class="easter-toast" id="gojoToast" role="status" aria-live="polite" hidden></div>
+        </div>
+
+        <div class="horizon-bar" aria-label="破晓岛环境控制">
+          <div class="slider-group">
+            <label for="timeSlider" class="control-label">厦门时刻</label>
+            <input id="timeSlider" type="range" min="0" max="1439" value="390" step="5" />
+            <span id="timePhaseText" class="phase-pill">破晓时刻</span>
+          </div>
+
+          <div class="weather-group" role="group" aria-label="天气模式">
+            <button type="button" class="seg-btn is-active" data-weather="clear">晴朗</button>
+            <button type="button" class="seg-btn" data-weather="mist">海雾</button>
+            <button type="button" class="seg-btn" data-weather="rain">阵雨</button>
+            <button type="button" class="seg-btn" data-weather="night">星夜</button>
+          </div>
+
+          <button type="button" class="subtle-btn" id="syncXiamenBtn">同步厦门此刻</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 舞台二：GitHub 代码破晓占卜 & 名片工坊 -->
+    <section id="oracle" class="section">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <h2>代码破晓占卜 · GitHub 命盘名片</h2>
+            <p class="section-desc">
+              输入任意 GitHub 用户名，基于真实公开仓库、原创纯度、星标与语言谱系推演你的东方赛博卦象；可一键导出高清分享图 PNG 或直接贴进自己主页的纯原生 SVG。
+            </p>
+          </div>
+          <button type="button" class="icon-btn quiet-btn" id="toggleTokenBtn" title="可选填本地只读密钥以解除匿名限流">
+            <span id="rateIndicator" class="mono">API 密钥</span>
+          </button>
+        </div>
+
+        <form class="oracle-form" id="oracleForm" autocomplete="off">
+          <div class="input-wrap">
+            <span class="input-prefix mono">github.com/</span>
+            <input
+              id="usernameInput"
+              type="text"
+              placeholder="输入任意 GitHub 用户名，例如 downdawn"
+              value="downdawn"
+              maxlength="39"
+              spellcheck="false"
+              aria-label="GitHub 用户名"
+            />
+          </div>
+          <button type="submit" class="primary-btn" id="analyzeBtn">起卦生成名片</button>
+        </form>
+
+        <div class="presets-bar">
+          <span class="presets-label">一键试测真实档案：</span>
+          <button type="button" class="chip-btn" data-preset="downdawn">downdawn</button>
+          <button type="button" class="chip-btn" data-preset="antfu">antfu</button>
+          <button type="button" class="chip-btn" data-preset="yyx990803">yyx990803</button>
+          <button type="button" class="chip-btn" data-preset="torvalds">torvalds</button>
+        </div>
+
+        <div class="token-drawer" id="tokenDrawer" hidden>
+          <p>
+            浏览器匿名请求 GitHub 公开接口每小时限 60 次。若连续测很多账号遇到限流，可临时粘贴仅具公开只读权限的 Personal Access Token；<strong>仅存当前页面内存，刷新即清除，不会上传任何服务器。</strong>
+          </p>
+          <div class="token-row">
+            <input id="patInput" type="password" placeholder="ghp_... 或 github_pat_...（可选）" autocomplete="off" />
+            <button type="button" class="subtle-btn" id="clearTokenBtn">清除</button>
+          </div>
+        </div>
+
+        <div class="oracle-notice" id="oracleNotice" role="status" aria-live="polite" hidden></div>
+
+        <div class="oracle-workspace">
+          <div class="card-preview-col">
+            <div class="skin-toolbar">
+              <div class="skin-group" role="group" aria-label="名片皮肤">
+                <button type="button" class="seg-btn is-active" data-skin="dawn">破晓金</button>
+                <button type="button" class="seg-btn" data-skin="night">深海暗</button>
+                <button type="button" class="seg-btn" data-skin="salt">海盐亮</button>
+              </div>
+              <span class="source-badge mono" id="dataSourceBadge">内置真实快照</span>
+            </div>
+
+            <div class="fortune-card-frame" id="fortuneSvgHost">
+              <!-- 纯原生无外链 SVG 名片 -->
+            </div>
+
+            <div class="export-actions">
+              <button type="button" class="primary-btn" id="downloadPngBtn">下载 2x 高清 PNG</button>
+              <button type="button" class="subtle-btn" id="downloadSvgBtn">下载原生 SVG（可贴 README）</button>
+              <button type="button" class="subtle-btn" id="copyShareBtn">复制分享链接</button>
+            </div>
+            <div class="export-feedback" id="exportFeedback" role="status" aria-live="polite"></div>
+          </div>
+
+          <aside class="oracle-detail-col" id="oracleDetailHost">
+            <!-- 动态填充解签详情 -->
+          </aside>
+        </div>
+      </div>
+    </section>
+
+    <!-- 舞台三：真 60fps 鹈鹕骑车 · 环岛路破晓冲刺 -->
+    <section id="pelican" class="section section-tinted">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <h2>鹈鹕骑车 · 环岛路破晓冲刺</h2>
+            <p class="section-desc">
+              把 AI 圈经典的「鹈鹕骑自行车」测试梗做成了 60fps 真实小游戏：跳过 404 路障、机械 Bug 和冒烟机柜，收集 ★ Star 与 ☕ 冰美式护盾，从深夜骑到厦门金色日出。
+            </p>
+          </div>
+          <div class="game-hud-inline">
+            <button type="button" class="icon-btn" id="soundToggleBtn" title="开关游戏合成音效" aria-pressed="true">
+              <span id="soundIcon" aria-hidden="true">♪</span>
+              <span id="soundLabel">音效开</span>
+            </button>
+            <div class="hud-metric">
+              <span class="hud-k">当前分数</span>
+              <strong id="gameScore" class="mono">0000</strong>
+            </div>
+            <div class="hud-metric">
+              <span class="hud-k">个人纪录</span>
+              <strong id="gameBest" class="mono">0000</strong>
+            </div>
+          </div>
+        </div>
+
+        <div class="game-shell">
+          <canvas id="pelicanCanvas" width="960" height="330" aria-label="鹈鹕骑车破晓冲刺游戏画布"></canvas>
+          <div class="game-overlay" id="gameOverlay">
+            <div class="game-overlay-box">
+              <h3 id="gameOverlayTitle">沿厦门环岛路出发</h3>
+              <p id="gameOverlayDesc">空格 / ↑ / 点画布跳跃（支持二段跳），空中按 ↓ 速降。吃 ★ 连击翻倍，撑过 900 分迎来金色日出。</p>
+              <div class="game-overlay-actions">
+                <button type="button" class="primary-btn" id="gameStartBtn">开始骑行</button>
+                <button type="button" class="subtle-btn" id="exportRunBtn" hidden>导出破晓骑手战绩图</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="game-foot">
+          <span>操作：<strong>空格 / ↑ / 点击</strong> 跳跃（支持二段跳） · <strong>↓</strong> 空中速降</span>
+          <span id="gameStageLabel" class="mono">阶段：深夜环岛路</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- 尾声：精选双开源代表作 -->
+    <section id="works" class="section">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <h2>精选开源代表作</h2>
+            <p class="section-desc">聚焦工程级后端架构实践与 JavaScript 逆向实战沉淀。</p>
+          </div>
+        </div>
+
+        <div class="works-duo">
+          <a class="work-card" href="https://github.com/fastapi-practices/fastapi-best-architecture" target="_blank" rel="noopener noreferrer">
+            <div class="work-card-top">
+              <span class="work-tag mono">Architecture</span>
+              <span class="work-star mono">★ 2.6k+</span>
+            </div>
+            <h3>fastapi-best-architecture</h3>
+            <p>企业级 FastAPI 后端架构方案，采用清晰伪三层设计、异步任务流与规范工程结构，适合中大型 Python 服务落地。</p>
+            <div class="work-card-foot mono">
+              <span>Python</span>
+              <span class="work-go">查看仓库 ↗</span>
+            </div>
+          </a>
+
+          <a class="work-card" href="https://github.com/downdawn/JSreverse" target="_blank" rel="noopener noreferrer">
+            <div class="work-card-top">
+              <span class="work-tag mono">Reverse</span>
+              <span class="work-star mono">★ 338+</span>
+            </div>
+            <h3>JSreverse</h3>
+            <p>JavaScript 逆向工程与反爬实战合集，系统整理常见加密签名定位、混淆还原与浏览器调试实战案例。</p>
+            <div class="work-card-foot mono">
+              <span>JavaScript</span>
+              <span class="work-go">查看仓库 ↗</span>
+            </div>
+          </a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div>
+        <strong>Dylan (@downdawn)</strong> · Xiamen, China · <span class="mono">never down ever dawn</span>
+      </div>
+      <div class="footer-links">
+        <a href="https://github.com/downdawn" target="_blank" rel="noopener noreferrer">GitHub 主页</a>
+        <a href="mailto:downdawn22@gmail.com">downdawn22@gmail.com</a>
+      </div>
+    </div>
+  </footer>
+
+  <script type="module" src="./js/app.js"></script>
+</body>
+</html>
