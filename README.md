@@ -1,7 +1,8 @@
-# Ever Dawn Lab (`downdawn.github.io`)
+# EVER DAWN (`downdawn.github.io`)
 
-Zero-backend interactive site paired with [github.com/downdawn](https://github.com/downdawn).
+Real-time WebGL GLSL solar eclipse over procedural obsidian ocean.
 
-- **24h Xiamen Dawn Island**: interactive time-of-day & coastal weather scene with subtle parallax.
-- **GitHub Code Fortune Card**: deterministic profile analysis (≤2 REST API calls + 1h local cache + offline snapshots) with 2x PNG & native SVG export.
-- **Pelican Cycling Sprint**: 60fps Canvas coastal runner mini-game inspired by the LLM pelican-on-a-bicycle benchmark.
+- Drag pointer for subtle optical parallax
+- Hold pointer to ignite Dawn Surge
+- Scroll to shift solar elevation
+- Optional ambient cinema drone synthesizer (Web Audio)
