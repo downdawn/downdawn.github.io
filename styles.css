@@ -150,6 +150,12 @@ body {
   transform: translateY(-1px);
 }
 
+.nav-link-pill {
+  display: inline-flex;
+  align-items: center;
+  text-decoration: none;
+}
+
 /* 浮动奖励提示 */
 .toast-banner {
   position: fixed;

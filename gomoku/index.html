@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>五子棋 · Gomoku — Dylan</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23dfb76c'/%3E%3Ccircle cx='12' cy='12' r='6' fill='%23181c22'/%3E%3Ccircle cx='21' cy='21' r='6' fill='%23ffffff' stroke='%23b5aa95'/%3E%3C/svg%3E" />
+  <meta name="description" content="15x15 pure-frontend Gomoku with Alpha-Beta AI and local 2-player mode by Dylan (@downdawn)." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600&family=Noto+Sans+SC:wght@400;500;600;700&family=Noto+Serif+SC:wght@600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <main class="desk-shell">
+    <!-- 左侧主舞台：实木感 15×15 棋盘 -->
+    <section class="board-stage" aria-label="15乘15五子棋棋盘">
+      <div class="board-plinth" id="boardPlinth">
+        <canvas id="boardCanvas" width="660" height="660" aria-label="五子棋棋盘画布"></canvas>
+      </div>
+    </section>
+
+    <!-- 右侧克制对弈边栏 -->
+    <aside class="ledger-panel">
+      <nav class="top-links" aria-label="页面导航">
+        <a class="nav-chip" href="../" title="去玩 3D 鹈鹕骑车">🚲 鹈鹕骑车 3D</a>
+        <a class="nav-chip" href="https://github.com/downdawn" target="_blank" rel="noopener noreferrer">GitHub</a>
+        <button type="button" class="nav-chip icon-chip" id="themeBtn" title="切换明暗桌面" aria-label="切换明暗主题">◐</button>
+      </nav>
+
+      <header class="title-block">
+        <h1>五子棋</h1>
+        <p class="subtitle">十五路标准棋盘，点哪落哪，零登录即开即下。</p>
+      </header>
+
+      <!-- 当前对局状态 -->
+      <section class="turn-banner" id="turnBanner" aria-live="polite">
+        <span class="stone-badge black" id="turnStone" aria-hidden="true"></span>
+        <div class="turn-copy">
+          <strong id="statusTitle">轮到你执黑先手</strong>
+          <span id="statusSub" class="mono">第 0 手 · 天元 H8 开局推荐</span>
+        </div>
+      </section>
+
+      <!-- 战绩计数 -->
+      <div class="score-strip">
+        <div class="score-cell">
+          <span class="score-label"><i class="mini-stone black"></i> 黑方</span>
+          <strong id="blackWins" class="mono">0</strong>
+        </div>
+        <div class="score-divider"></div>
+        <div class="score-cell">
+          <span class="score-label"><i class="mini-stone white"></i> 白方</span>
+          <strong id="whiteWins" class="mono">0</strong>
+        </div>
+        <div class="score-divider"></div>
+        <div class="score-cell">
+          <span class="score-label">手数</span>
+          <strong id="moveCount" class="mono">0</strong>
+        </div>
+      </div>
+
+      <!-- 模式与难度设置 -->
+      <div class="control-stack">
+        <div class="control-row">
+          <span class="row-label">对弈模式</span>
+          <div class="seg-group" role="group" aria-label="对弈模式">
+            <button type="button" class="seg-btn is-active" data-mode="ai">人机对战</button>
+            <button type="button" class="seg-btn" data-mode="pvp">双人同屏</button>
+          </div>
+        </div>
+
+        <div class="control-row" id="diffRow">
+          <span class="row-label">棋力难度</span>
+          <div class="seg-group" role="group" aria-label="棋力难度">
+            <button type="button" class="seg-btn" data-diff="easy">休闲</button>
+            <button type="button" class="seg-btn is-active" data-diff="normal">进阶</button>
+            <button type="button" class="seg-btn" data-diff="hard">大师</button>
+          </div>
+        </div>
+
+        <div class="control-row" id="sideRow">
+          <span class="row-label">我方执子</span>
+          <div class="seg-group" role="group" aria-label="我方执子">
+            <button type="button" class="seg-btn is-active" data-side="1">执黑先手</button>
+            <button type="button" class="seg-btn" data-side="2">执白后手</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 对局操作 -->
+      <div class="action-grid">
+        <button type="button" class="act-btn primary" id="restartBtn">重开一局</button>
+        <button type="button" class="act-btn" id="undoBtn" disabled>悔棋</button>
+        <button type="button" class="act-btn" id="hintBtn">支招提示</button>
+        <button type="button" class="act-btn" id="soundBtn" aria-pressed="true">木棋音效：开</button>
+      </div>
+
+      <footer class="ledger-foot">
+        <label class="toggle-opt">
+          <input type="checkbox" id="showNumsToggle" />
+          <span>显示手数编号</span>
+        </label>
+        <span class="foot-note">纯本地运行 · 无需联网</span>
+      </footer>
+    </aside>
+  </main>
+
+  <script type="module" src="./game.js"></script>
+</body>
+</html>
