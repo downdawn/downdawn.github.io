@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>扫雷 · 现代无猜扫雷</title>
+  <meta name="description" content="现代无猜扫雷 — 首击必开安全区、支持点击数字快速扫周边、逻辑安全提示与机械键帽触感体验的纯前端扫雷。" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='2' y='2' width='28' height='28' rx='7' fill='%23c4ccd6'/%3E%3Crect x='2' y='2' width='28' height='25' rx='7' fill='%23f8fafc' stroke='%23d2d8e0' stroke-width='1.2'/%3E%3Cpath d='M12 7v15' stroke='%231c2430' stroke-width='2.4' stroke-linecap='round'/%3E%3Cpath d='M13.2 7.4L23.5 11.8 13.2 16.4Z' fill='%23e03a2e'/%3E%3Crect x='8.5' y='21' width='11' height='2.6' rx='1.3' fill='%231c2430'/%3E%3C/svg%3E" />
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem('mines_theme_v1');
+        if (saved === 'dark' || saved === 'light') {
+          document.documentElement.setAttribute('data-theme', saved);
+        }
+      } catch (_) {}
+    })();
+  </script>
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <header class="topbar" role="banner">
+    <div class="topbar-group topbar-left">
+      <a class="tb-link" href="../games/" title="返回全部游戏">
+        <span class="tb-emoji" aria-hidden="true">🎮</span>
+        <span>全部游戏</span>
+      </a>
+      <a class="tb-link" href="https://github.com/downdawn" target="_blank" rel="noopener noreferrer" title="访问 GitHub">GitHub</a>
+      <span class="tb-divider" aria-hidden="true"></span>
+      <div class="brand-lockup">
+        <span class="brand-icon" aria-hidden="true">
+          <svg viewBox="0 0 20 20" width="16" height="16" fill="none">
+            <circle cx="10" cy="10" r="5" fill="currentColor"/>
+            <path d="M10 2v3M10 15v3M2 10h3M15 10h3M4.34 4.34l2.12 2.12M13.54 13.54l2.12 2.12M15.66 4.34l-2.12 2.12M6.46 13.54l-2.12 2.12" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/>
+            <circle cx="8.3" cy="8.3" r="1.2" fill="var(--cap-face)"/>
+          </svg>
+        </span>
+        <h1 class="brand-name">扫雷</h1>
+      </div>
+    </div>
+
+    <div class="topbar-group topbar-center">
+      <div class="seg-switch" id="diffSwitch" role="group" aria-label="难度选择">
+        <button type="button" class="seg-btn" data-diff="beginner">初级</button>
+        <button type="button" class="seg-btn is-active" data-diff="intermediate">中级</button>
+        <button type="button" class="seg-btn" data-diff="expert">专家</button>
+      </div>
+
+      <div class="meter-strip" aria-label="对局计数">
+        <div class="meter-pill" title="剩余地雷数（地雷总数减已插旗数）">
+          <span class="meter-icon mine-accent" aria-hidden="true">
+            <svg viewBox="0 0 16 16" width="13" height="13" fill="none">
+              <path d="M4.5 2.5v11" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
+              <path d="M5.2 2.8L13 6.2 5.2 9.6Z" fill="var(--flag-red)"/>
+              <path d="M2.5 13.5h5.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
+            </svg>
+          </span>
+          <span class="meter-val" id="minesVal">040</span>
+        </div>
+
+        <div class="meter-pill" title="当前用时">
+          <span class="meter-icon" aria-hidden="true">
+            <svg viewBox="0 0 16 16" width="13" height="13" fill="none">
+              <circle cx="8" cy="8.8" r="5.3" stroke="currentColor" stroke-width="1.6"/>
+              <path d="M8 5.8v3.2l2.1 1.3M6.2 1.8h3.6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </span>
+          <span class="meter-val" id="timerVal">00:00</span>
+        </div>
+
+        <div class="meter-pill meter-best" title="当前难度历史最佳通关用时">
+          <span class="meter-label">最佳</span>
+          <span class="meter-val" id="bestVal">--:--</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="topbar-group topbar-right">
+      <button type="button" class="tb-btn flag-toggle" id="flagModeBtn" aria-pressed="false" title="左键切换插旗 / 翻开（快捷键 F）">
+        <svg viewBox="0 0 16 16" width="13" height="13" fill="none" aria-hidden="true">
+          <path d="M4.5 2.5v11" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
+          <path d="M5.3 2.8L13 6.2 5.3 9.6Z" fill="var(--flag-red)"/>
+          <path d="M2.6 13.5h5.4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
+        </svg>
+        <span>插旗模式</span>
+      </button>
+
+      <button type="button" class="tb-btn" id="hintBtn" title="标出一处安全格，再按直接翻开（快捷键 H）">
+        <svg viewBox="0 0 16 16" width="13" height="13" fill="none" aria-hidden="true">
+          <path d="M8 2a4.3 4.3 0 0 0-2.5 7.8c.5.4.8.9.9 1.5h3.2c.1-.6.4-1.1.9-1.5A4.3 4.3 0 0 0 8 2Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>
+          <path d="M6.4 13.5h3.2" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+        </svg>
+        <span>提示</span>
+      </button>
+
+      <button type="button" class="tb-btn" id="restartBtn" title="重新开局（快捷键 R）">
+        <svg viewBox="0 0 16 16" width="13" height="13" fill="none" aria-hidden="true">
+          <path d="M13 8a5 5 0 1 1-1.35-3.42" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+          <path d="M13 2.7v2.7h-2.7" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <span>重开</span>
+      </button>
+
+      <button type="button" class="tb-btn" id="soundBtn" aria-pressed="true" title="开关合成音效（快捷键 M）">
+        <svg class="icon-sound-on" viewBox="0 0 16 16" width="13" height="13" fill="none" aria-hidden="true">
+          <path d="M3 6.2h2.6L9 3.4v9.2L5.6 9.8H3a.8.8 0 0 1-.8-.8V7a.8.8 0 0 1 .8-.8Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>
+          <path d="M11.3 5.7a3.2 3.2 0 0 1 0 4.6M13.1 4a5.5 5.5 0 0 1 0 8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+        </svg>
+        <svg class="icon-sound-off" viewBox="0 0 16 16" width="13" height="13" fill="none" aria-hidden="true">
+          <path d="M3 6.2h2.6L9 3.4v9.2L5.6 9.8H3a.8.8 0 0 1-.8-.8V7a.8.8 0 0 1 .8-.8Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>
+          <path d="M11.4 6l3 4m0-4l-3 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+        </svg>
+        <span id="soundLabel">音效</span>
+      </button>
+
+      <button type="button" class="tb-btn icon-only" id="themeBtn" title="切换明暗主题（快捷键 T）" aria-label="切换明暗主题">◐</button>
+    </div>
+  </header>
+
+  <main class="stage" id="stage">
+    <section class="board-case" id="boardCase" aria-label="扫雷操作盘">
+      <div class="board-well" id="boardWell">
+        <div class="board-grid" id="boardGrid" role="grid" aria-label="扫雷方格盘"></div>
+
+        <div class="result-overlay" id="resultOverlay" hidden role="dialog" aria-modal="false" aria-labelledby="resultTitle">
+          <div class="result-card">
+            <div class="result-badge" id="resultBadge" aria-hidden="true"></div>
+            <h2 class="result-title" id="resultTitle">全图排雷完成</h2>
+            <p class="result-sub" id="resultSub">所有地雷均已安全隔离</p>
+
+            <div class="result-stats">
+              <div class="r-stat">
+                <span class="r-stat-k">本局用时</span>
+                <strong class="r-stat-v" id="resTime">00:00</strong>
+              </div>
+              <div class="r-stat">
+                <span class="r-stat-k">难度最佳</span>
+                <strong class="r-stat-v" id="resBest">--:--</strong>
+              </div>
+              <div class="r-stat">
+                <span class="r-stat-k">安全提示</span>
+                <strong class="r-stat-v" id="resHints">0 次</strong>
+              </div>
+            </div>
+
+            <div class="result-actions">
+              <button type="button" class="res-btn primary" id="playAgainBtn">再来一局</button>
+              <button type="button" class="res-btn" id="inspectBoardBtn">查看棋盘</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <footer class="tray-footer" aria-live="polite">
+        <div class="tray-status">
+          <span class="status-dot" id="statusDot" aria-hidden="true"></span>
+          <span id="statusText">首击必开大片安全区 · 右键插旗 · 点击已翻开数字快速扫周边</span>
+        </div>
+        <div class="tray-meta" id="trayMeta">中级 16×16 · 40 雷</div>
+      </footer>
+    </section>
+  </main>
+
+  <script defer src="./game.js"></script>
+</body>
+</html>

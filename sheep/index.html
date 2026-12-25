@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>羊了个羊 · 码农版（真可解）</title>
+  <meta name="description" content="纯前端三消叠牌小游戏《羊了个羊 · 码农版》，三档真可解关卡、7格木质卡槽与经典三道具，即开即玩。" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect x='6' y='8' width='52' height='50' rx='13' fill='%235D8A5A'/%3E%3Crect x='6' y='4' width='52' height='46' rx='13' fill='%23FFFDF7' stroke='%23466D44' stroke-width='2.5'/%3E%3Ccircle cx='32' cy='25' r='13' fill='%23E3F3DE'/%3E%3Cpath d='M25 27c0-5 3.5-8.5 7-8.5s7 3.5 7 8.5c0 4.2-3 7-7 7s-7-2.8-7-7z' fill='%235D8A5A'/%3E%3Ccircle cx='28.5' cy='25' r='1.7' fill='%23FFFDF7'/%3E%3Ccircle cx='35.5' cy='25' r='1.7' fill='%23FFFDF7'/%3E%3Cpath d='M29.5 29.5c1.5 1.4 3.5 1.4 5 0' stroke='%23FFFDF7' stroke-width='1.8' stroke-linecap='round' fill='none'/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- 顶部栏 -->
+    <header class="top-bar">
+      <div class="top-left">
+        <a class="bar-chip link-chip" href="../games/">🎮 全部游戏</a>
+        <a class="bar-chip link-chip" href="https://github.com/downdawn" target="_blank" rel="noopener noreferrer">GitHub</a>
+        <div class="brand-lockup">
+          <span class="brand-mark" aria-hidden="true">🌿</span>
+          <h1 class="brand-title">羊了个羊 · 码农版</h1>
+          <span class="solvable-badge">真可解</span>
+        </div>
+      </div>
+
+      <nav class="level-pills" id="levelPills" aria-label="关卡选择">
+        <button type="button" class="level-pill is-active" data-level="1">
+          <span>第1关</span>
+          <span class="pill-check" aria-hidden="true">✓</span>
+        </button>
+        <button type="button" class="level-pill" data-level="2">
+          <span>第2关</span>
+          <span class="pill-check" aria-hidden="true">✓</span>
+        </button>
+        <button type="button" class="level-pill" data-level="3">
+          <span>第3关</span>
+          <span class="pill-check" aria-hidden="true">✓</span>
+        </button>
+      </nav>
+
+      <div class="top-right">
+        <div class="stat-pill" aria-live="polite">
+          <span class="stat-label">剩余</span>
+          <strong class="stat-value" id="remainingCount">18</strong>
+          <span class="stat-unit">张</span>
+        </div>
+        <button type="button" class="bar-chip icon-btn" id="soundBtn" aria-pressed="true" title="开关音效" aria-label="开关音效">🔊</button>
+        <button type="button" class="bar-chip icon-btn" id="themeBtn" aria-pressed="false" title="切换明暗主题" aria-label="切换明暗主题">◐</button>
+      </div>
+    </header>
+
+    <!-- 中央牌桌区 -->
+    <main class="play-area">
+      <section class="board-frame" id="boardFrame" aria-label="叠牌区">
+        <div class="level-strip">
+          <span class="level-name" id="levelTitle">第 1 关 · 热身摸鱼</span>
+          <span class="level-meta" id="levelMeta">18 张牌 · 3 种图案 · 2 层叠牌</span>
+        </div>
+
+        <div class="board-viewport" id="boardViewport">
+          <div class="board-stage" id="boardStage" role="region" aria-label="麻将式叠牌区">
+            <div class="stack-hint stack-hint-left" id="leftStackHint" hidden>
+              <span>左侧盲盒</span>
+              <strong id="leftStackCount">0</strong>
+            </div>
+            <div class="stack-hint stack-hint-right" id="rightStackHint" hidden>
+              <span>右侧盲盒</span>
+              <strong id="rightStackCount">0</strong>
+            </div>
+            <div class="board-tiles" id="boardTiles"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 临时暂存区（移出 3 张） -->
+      <section class="tray-shelf" id="trayShelf" aria-label="临时移出暂存区">
+        <div class="tray-empty-hint" id="trayHint">暂存区 · 使用「移出 3 张」后牌会暂放这里，随时可点回卡槽</div>
+        <div class="tray-tiles" id="trayTiles"></div>
+      </section>
+
+      <!-- 7 格木质卡槽 -->
+      <section class="dock-section" aria-label="7格木质卡槽">
+        <div class="dock-wood" id="dockWood">
+          <div class="dock-slots-bg" aria-hidden="true">
+            <div class="dock-well"></div>
+            <div class="dock-well"></div>
+            <div class="dock-well"></div>
+            <div class="dock-well"></div>
+            <div class="dock-well"></div>
+            <div class="dock-well"></div>
+            <div class="dock-well"></div>
+          </div>
+          <div class="dock-tiles" id="dockTiles"></div>
+          <div class="dock-fx-layer" id="dockFxLayer" aria-hidden="true"></div>
+        </div>
+        <div class="dock-badge" id="dockBadge" aria-live="polite">0 / 7</div>
+      </section>
+
+      <!-- 三大经典道具 + 重开 -->
+      <section class="tools-bar" aria-label="关卡道具">
+        <button type="button" class="tool-btn" id="toolMoveOut" data-tool="moveOut">
+          <span class="tool-icon" aria-hidden="true">📤</span>
+          <span class="tool-text">移出 3 张</span>
+          <span class="tool-count" id="countMoveOut">1</span>
+        </button>
+        <button type="button" class="tool-btn" id="toolUndo" data-tool="undo">
+          <span class="tool-icon" aria-hidden="true">↩️</span>
+          <span class="tool-text">撤回一步</span>
+          <span class="tool-count" id="countUndo">1</span>
+        </button>
+        <button type="button" class="tool-btn" id="toolShuffle" data-tool="shuffle">
+          <span class="tool-icon" aria-hidden="true">🔀</span>
+          <span class="tool-text">随机洗牌</span>
+          <span class="tool-count" id="countShuffle">1</span>
+        </button>
+        <button type="button" class="tool-btn tool-restart" id="restartBtn">
+          <span class="tool-icon" aria-hidden="true">↻</span>
+          <span class="tool-text">重开本关</span>
+        </button>
+      </section>
+    </main>
+  </div>
+
+  <!-- 飞行与粒子特效层 -->
+  <div class="fx-overlay" id="fxOverlay" aria-hidden="true"></div>
+
+  <!-- 通关 / 失败弹窗 -->
+  <div class="modal-backdrop" id="modalBackdrop" hidden>
+    <div class="modal-card" id="modalCard" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <div class="modal-emblem" id="modalEmblem" aria-hidden="true">🎉</div>
+      <h2 class="modal-title" id="modalTitle">通关成功</h2>
+      <p class="modal-desc" id="modalDesc">桌面已清空，状态极佳。</p>
+      <div class="modal-metrics" id="modalMetrics">
+        <div class="metric-item">
+          <span class="metric-label">本关用时</span>
+          <strong class="metric-val" id="metricTime">00:12</strong>
+        </div>
+        <div class="metric-item">
+          <span class="metric-label">总点击</span>
+          <strong class="metric-val" id="metricMoves">18</strong>
+        </div>
+        <div class="metric-item">
+          <span class="metric-label">已消除</span>
+          <strong class="metric-val" id="metricCleared">6 组</strong>
+        </div>
+      </div>
+      <div class="modal-actions" id="modalActions"></div>
+    </div>
+  </div>
+
+  <!-- 轻提示 -->
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+  <script type="module" src="./game.js"></script>
+</body>
+</html>

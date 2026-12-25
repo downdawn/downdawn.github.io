@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>弹球打砖块 · 肉鸽连弹 — Dylan</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23181e2e'/%3E%3Crect x='4' y='5' width='11' height='7' rx='2.5' fill='%23ff6b6b'/%3E%3Crect x='17' y='5' width='11' height='7' rx='2.5' fill='%23f59e0b'/%3E%3Crect x='4' y='14' width='11' height='7' rx='2.5' fill='%2314b8a6'/%3E%3Ccircle cx='22.5' cy='17.5' r='3.5' fill='%2334d399'/%3E%3Ccircle cx='16' cy='26' r='3.2' fill='%23f8fafc'/%3E%3C/svg%3E" />
+  <meta name="description" content="肉鸽弹球打砖块：瞄准连发、吃球滚雪球、触发激光横扫，纯前端零依赖 HTML5 Canvas 街机体验。" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <main class="arcade-shell">
+    <!-- 中央主舞台：街机弹球场 -->
+    <section class="playfield-stage" aria-label="弹球打砖块游戏画布">
+      <div class="cabinet-bezel">
+        <div class="canvas-wrap">
+          <canvas
+            id="gameCanvas"
+            width="440"
+            height="600"
+            aria-label="弹球打砖块棋盘：移动或拖拽瞄准，点击或松手发射弹球"
+          ></canvas>
+
+          <!-- 2× 加速浮标 -->
+          <div class="speed-pill" id="speedPill" hidden aria-live="polite">
+            <span class="speed-dot" aria-hidden="true"></span>
+            <span id="speedPillText">2× 自动加速</span>
+          </div>
+
+          <!-- 结算浮层 -->
+          <div class="gameover-overlay" id="gameoverOverlay" hidden role="dialog" aria-modal="true" aria-labelledby="goTitle">
+            <div class="gameover-card">
+              <div class="go-head">
+                <h2 id="goTitle">防线失守</h2>
+                <span class="record-badge" id="newRecordBadge" hidden>新纪录</span>
+              </div>
+              <p class="go-sub">砖块触及底部警戒线，本局挑战结束</p>
+
+              <div class="go-stats">
+                <div class="go-stat">
+                  <span class="go-k">到达回合</span>
+                  <strong class="mono" id="goRound">1</strong>
+                </div>
+                <div class="go-stat">
+                  <span class="go-k">最高球数</span>
+                  <strong class="mono" id="goMaxBalls">1</strong>
+                </div>
+                <div class="go-stat">
+                  <span class="go-k">历史最高</span>
+                  <strong class="mono" id="goBestRound">1</strong>
+                </div>
+              </div>
+
+              <button type="button" class="act-btn primary go-restart-btn" id="goRestartBtn">
+                再来一局
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 右侧紧凑控制边栏 -->
+    <aside class="hud-panel" aria-label="游戏信息与控制">
+      <nav class="top-links" aria-label="页面导航">
+        <a class="nav-chip" href="../games/" title="返回全部游戏">🎮 全部游戏</a>
+        <a class="nav-chip" href="https://github.com/downdawn" target="_blank" rel="noopener noreferrer">GitHub</a>
+        <button
+          type="button"
+          class="nav-chip icon-chip"
+          id="themeBtn"
+          title="切换明暗主题"
+          aria-label="切换明暗主题"
+        >◐</button>
+      </nav>
+
+      <header class="title-block">
+        <h1>弹球打砖块</h1>
+        <p class="subtitle">肉鸽连弹 · 吃球滚雪球，激光清全屏</p>
+      </header>
+
+      <!-- 当前回合状态条 -->
+      <section class="status-pill" id="statusBanner" aria-live="polite">
+        <span class="status-led" id="statusLed" aria-hidden="true"></span>
+        <div class="status-copy">
+          <strong id="statusTitle">准备发射</strong>
+          <span id="statusSub">瞄准缺口，让弹球在顶区多反弹</span>
+        </div>
+      </section>
+
+      <!-- 核心三项数据 -->
+      <div class="stats-grid" aria-label="对局统计">
+        <div class="stat-cell">
+          <span class="stat-label">回合</span>
+          <strong class="mono" id="roundVal">1</strong>
+        </div>
+        <div class="stat-divider" aria-hidden="true"></div>
+        <div class="stat-cell">
+          <span class="stat-label">弹球</span>
+          <div class="ball-stat-val">
+            <strong class="mono" id="ballCountVal">1</strong>
+            <span class="pending-badge mono" id="pendingBallsBadge" hidden>+0</span>
+          </div>
+        </div>
+        <div class="stat-divider" aria-hidden="true"></div>
+        <div class="stat-cell">
+          <span class="stat-label">最高回合</span>
+          <strong class="mono" id="bestRoundVal">1</strong>
+        </div>
+      </div>
+
+      <!-- 道具说明（极简一行图示） -->
+      <div class="orb-legend" aria-label="道具说明">
+        <div class="legend-item">
+          <span class="orb-dot orb-plus" aria-hidden="true">+1</span>
+          <span>永久增加 1 颗弹球</span>
+        </div>
+        <div class="legend-item">
+          <span class="orb-dot orb-laser" aria-hidden="true">⚡</span>
+          <span>穿透触发横/竖激光横扫</span>
+        </div>
+      </div>
+
+      <!-- 核心操作区 -->
+      <div class="controls-area">
+        <button
+          type="button"
+          class="act-btn recall-btn"
+          id="recallBtn"
+          disabled
+          title="快速收回全部弹球进入下一回合 (空格)"
+        >
+          <span>一键收回</span>
+          <kbd class="kbd-hint">Space</kbd>
+        </button>
+
+        <div class="secondary-actions">
+          <button type="button" class="act-btn" id="restartBtn">重开一局</button>
+          <button type="button" class="act-btn" id="soundBtn" aria-pressed="true">音效：开</button>
+        </div>
+      </div>
+
+      <footer class="aim-tip">
+        <p>画布内移动或拖拽瞄准，点击/松手连发；6 秒自动 2× 加速。</p>
+      </footer>
+    </aside>
+  </main>
+
+  <script type="module" src="./game.js"></script>
+</body>
+</html>

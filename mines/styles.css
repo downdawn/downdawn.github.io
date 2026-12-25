@@ -1,0 +1,951 @@
+/* ==========================================================================
+   现代无猜扫雷 — Swiss Tactile Mechanical Keycap Aesthetic
+   ========================================================================== */
+
+:root {
+  --font-sans: "SF Pro Text", "PingFang SC", "Segoe UI", "Microsoft YaHei", system-ui, -apple-system, sans-serif;
+  --font-mono: "DIN Alternate", "JetBrains Mono", "Cascadia Mono", "SF Mono", Consolas, ui-monospace, monospace;
+
+  /* Light Theme — Cool Alabaster Tabletop + Precision Ceramic Keycaps */
+  --bg-table: #eceff2;
+  --bg-table-grain: radial-gradient(circle at 50% 0%, rgba(255, 255, 255, 0.72) 0%, rgba(236, 239, 242, 0) 64%);
+
+  --bar-bg: rgba(246, 248, 250, 0.92);
+  --bar-border: #d5dce4;
+  --bar-shadow: 0 1px 0 rgba(255, 255, 255, 0.85), 0 4px 14px rgba(18, 28, 42, 0.04);
+
+  --ink-1: #161c24;
+  --ink-2: #576373;
+  --ink-3: #7d8896;
+
+  --ctrl-bg: #ffffff;
+  --ctrl-bg-hover: #f3f6f9;
+  --ctrl-border: #cdd5df;
+  --ctrl-shadow: 0 1px 2px rgba(18, 28, 42, 0.06), inset 0 -1px 0 rgba(18, 28, 42, 0.05);
+
+  --seg-track: #dfe4eb;
+  --seg-active-bg: #ffffff;
+  --seg-active-shadow: 0 1px 3px rgba(18, 28, 42, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+
+  --meter-bg: #e2e7ee;
+  --meter-border: #cfd6e0;
+
+  /* Board Housing */
+  --case-bg: #f4f6f9;
+  --case-border: #cfd7e0;
+  --case-shadow:
+    0 18px 42px -18px rgba(18, 28, 42, 0.18),
+    0 4px 12px -2px rgba(18, 28, 42, 0.08),
+    inset 0 1px 0 rgba(255, 255, 255, 0.95);
+
+  --well-bg: #d3dae3;
+  --well-border: #c2cbd6;
+  --well-shadow: inset 0 2px 5px rgba(18, 28, 42, 0.12);
+
+  /* Keycap (Unrevealed) */
+  --cap-top: #ffffff;
+  --cap-face: #f4f7fa;
+  --cap-hover-top: #ffffff;
+  --cap-hover-face: #fbfcfe;
+  --cap-border: #c9d2dc;
+  --cap-specular: rgba(255, 255, 255, 0.95);
+  --cap-lip: #c3ccd7;
+  --cap-shadow: rgba(20, 32, 48, 0.14);
+  --cap-press-bg: #e8edf3;
+  --cap-press-shadow: rgba(20, 32, 48, 0.16);
+
+  /* Sunken Revealed Well */
+  --open-bg: #e3e8ee;
+  --open-border: #d0d7e0;
+  --open-inset: rgba(20, 32, 48, 0.06);
+
+  /* Accents */
+  --flag-red: #e03a2e;
+  --flag-red-soft: rgba(224, 58, 46, 0.12);
+  --flag-red-border: rgba(224, 58, 46, 0.45);
+  --flag-pole: #1e2631;
+
+  --mine-ink: #1e2631;
+  --mine-sheen: #ffffff;
+  --exploded-bg: #df372b;
+  --exploded-border: #b8251b;
+  --wrong-bg: #f6dedd;
+  --wrong-border: #e5a9a4;
+
+  --hint-green: #0f8a5f;
+  --hint-glow: rgba(15, 138, 95, 0.28);
+  --chord-tint: rgba(29, 95, 214, 0.12);
+  --chord-border: rgba(29, 95, 214, 0.42);
+
+  /* Classic High-Contrast Swiss Numbers 1–8 */
+  --n1: #1d5fd6;
+  --n2: #167a4d;
+  --n3: #d4312c;
+  --n4: #3b3199;
+  --n5: #8f2323;
+  --n6: #0e7c86;
+  --n7: #1f252e;
+  --n8: #5d6876;
+
+  /* Overlay */
+  --overlay-scrim: rgba(236, 239, 242, 0.62);
+  --card-bg: rgba(252, 253, 255, 0.96);
+  --card-border: #cdd6e0;
+  --card-shadow: 0 22px 48px -12px rgba(18, 28, 42, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.95);
+
+  /* Sizing vars updated dynamically by JS */
+  --cell-size: 40px;
+  --cell-gap: 3px;
+}
+
+/* ==========================================================================
+   Dark Theme — Anodized Graphite + Matte PBT Keycaps
+   ========================================================================== */
+[data-theme="dark"] {
+  --bg-table: #12151b;
+  --bg-table-grain: radial-gradient(circle at 50% 0%, rgba(56, 68, 88, 0.22) 0%, rgba(18, 21, 27, 0) 62%);
+
+  --bar-bg: rgba(22, 26, 34, 0.94);
+  --bar-border: #262d3a;
+  --bar-shadow: 0 1px 0 rgba(255, 255, 255, 0.03), 0 6px 18px rgba(0, 0, 0, 0.35);
+
+  --ink-1: #eef2f7;
+  --ink-2: #94a0b2;
+  --ink-3: #687487;
+
+  --ctrl-bg: #222834;
+  --ctrl-bg-hover: #2b3241;
+  --ctrl-border: #333c4d;
+  --ctrl-shadow: 0 1px 2px rgba(0, 0, 0, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+
+  --seg-track: #171b23;
+  --seg-active-bg: #2d3545;
+  --seg-active-shadow: 0 1px 3px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+
+  --meter-bg: #171b23;
+  --meter-border: #28303e;
+
+  --case-bg: #1b2029;
+  --case-border: #2b3342;
+  --case-shadow:
+    0 24px 52px -18px rgba(0, 0, 0, 0.65),
+    0 6px 16px -4px rgba(0, 0, 0, 0.4),
+    inset 0 1px 0 rgba(255, 255, 255, 0.06);
+
+  --well-bg: #11151b;
+  --well-border: #232a36;
+  --well-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.55);
+
+  --cap-top: #343d4d;
+  --cap-face: #2a313f;
+  --cap-hover-top: #3c4658;
+  --cap-hover-face: #313a4a;
+  --cap-border: #3e485b;
+  --cap-specular: rgba(255, 255, 255, 0.11);
+  --cap-lip: #191e27;
+  --cap-shadow: rgba(0, 0, 0, 0.45);
+  --cap-press-bg: #202632;
+  --cap-press-shadow: rgba(0, 0, 0, 0.48);
+
+  --open-bg: #171b23;
+  --open-border: #222936;
+  --open-inset: rgba(0, 0, 0, 0.35);
+
+  --flag-red: #f25244;
+  --flag-red-soft: rgba(242, 82, 68, 0.16);
+  --flag-red-border: rgba(242, 82, 68, 0.52);
+  --flag-pole: #e2e8f0;
+
+  --mine-ink: #dce4ee;
+  --mine-sheen: #171b23;
+  --exploded-bg: #d9362b;
+  --exploded-border: #ff6b5f;
+  --wrong-bg: #361e22;
+  --wrong-border: #7a3539;
+
+  --hint-green: #22c58b;
+  --hint-glow: rgba(34, 197, 139, 0.34);
+  --chord-tint: rgba(96, 165, 250, 0.16);
+  --chord-border: rgba(96, 165, 250, 0.5);
+
+  --n1: #63a4ff;
+  --n2: #4ade80;
+  --n3: #f87171;
+  --n4: #a5b4fc;
+  --n5: #fb923c;
+  --n6: #2dd4bf;
+  --n7: #e2e8f0;
+  --n8: #94a3b8;
+
+  --overlay-scrim: rgba(14, 17, 23, 0.66);
+  --card-bg: rgba(28, 34, 44, 0.96);
+  --card-border: #364053;
+  --card-shadow: 0 24px 56px -10px rgba(0, 0, 0, 0.68), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+
+/* ==========================================================================
+   Base Reset & Single-Viewport Lock
+   ========================================================================== */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+}
+
+body {
+  display: flex;
+  flex-direction: column;
+  font-family: var(--font-sans);
+  background-color: var(--bg-table);
+  background-image: var(--bg-table-grain);
+  color: var(--ink-1);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  user-select: none;
+  -webkit-user-select: none;
+  transition: background-color 180ms ease, color 180ms ease;
+}
+
+button,
+a {
+  font: inherit;
+  color: inherit;
+}
+
+button:focus-visible,
+a:focus-visible {
+  outline: 2px solid var(--n1);
+  outline-offset: 2px;
+}
+
+/* ==========================================================================
+   Top Compact Control Bar
+   ========================================================================== */
+.topbar {
+  flex: 0 0 auto;
+  height: 54px;
+  padding: 0 18px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  background: var(--bar-bg);
+  border-bottom: 1px solid var(--bar-border);
+  box-shadow: var(--bar-shadow);
+  backdrop-filter: blur(10px);
+  z-index: 20;
+}
+
+.topbar-group {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.tb-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 32px;
+  padding: 0 10px;
+  border-radius: 8px;
+  border: 1px solid var(--ctrl-border);
+  background: var(--ctrl-bg);
+  box-shadow: var(--ctrl-shadow);
+  text-decoration: none;
+  font-size: 12.5px;
+  font-weight: 500;
+  white-space: nowrap;
+  transition: background-color 120ms ease, border-color 120ms ease, transform 80ms ease;
+}
+
+.tb-link:hover {
+  background: var(--ctrl-bg-hover);
+}
+
+.tb-link:active {
+  transform: translateY(1px);
+}
+
+.tb-emoji {
+  font-size: 13px;
+  line-height: 1;
+}
+
+.tb-divider {
+  width: 1px;
+  height: 18px;
+  background: var(--bar-border);
+  margin: 0 2px;
+}
+
+.brand-lockup {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  white-space: nowrap;
+}
+
+.brand-icon {
+  width: 26px;
+  height: 26px;
+  border-radius: 7px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--cap-face);
+  border: 1px solid var(--cap-border);
+  box-shadow: inset 0 1px 0 var(--cap-specular), 0 1px 2px var(--cap-shadow);
+  color: var(--ink-1);
+}
+
+.brand-name {
+  margin: 0;
+  font-size: 15.5px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+/* Segmented Difficulty Switch */
+.seg-switch {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px;
+  border-radius: 9px;
+  background: var(--seg-track);
+  border: 1px solid var(--meter-border);
+  gap: 2px;
+}
+
+.seg-btn {
+  height: 26px;
+  padding: 0 11px;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--ink-2);
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background-color 120ms ease, color 120ms ease, box-shadow 120ms ease;
+}
+
+.seg-btn:hover:not(.is-active) {
+  color: var(--ink-1);
+}
+
+.seg-btn.is-active {
+  background: var(--seg-active-bg);
+  color: var(--ink-1);
+  box-shadow: var(--seg-active-shadow);
+}
+
+/* Digital Instrument Readouts */
+.meter-strip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.meter-pill {
+  height: 32px;
+  padding: 0 10px;
+  border-radius: 8px;
+  background: var(--meter-bg);
+  border: 1px solid var(--meter-border);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+}
+
+.meter-icon {
+  display: inline-flex;
+  align-items: center;
+  color: var(--ink-2);
+}
+
+.meter-label {
+  font-size: 11.5px;
+  font-weight: 500;
+  color: var(--ink-2);
+}
+
+.meter-val {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: 13.5px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  color: var(--ink-1);
+}
+
+/* Action Buttons */
+.tb-btn {
+  height: 32px;
+  padding: 0 10px;
+  border-radius: 8px;
+  border: 1px solid var(--ctrl-border);
+  background: var(--ctrl-bg);
+  box-shadow: var(--ctrl-shadow);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background-color 120ms ease, border-color 120ms ease, color 120ms ease, transform 80ms ease;
+}
+
+.tb-btn:hover {
+  background: var(--ctrl-bg-hover);
+}
+
+.tb-btn:active {
+  transform: translateY(1px);
+}
+
+.tb-btn.icon-only {
+  width: 32px;
+  padding: 0;
+  font-size: 15px;
+}
+
+.tb-btn.flag-toggle.is-active {
+  background: var(--flag-red-soft);
+  border-color: var(--flag-red-border);
+  color: var(--flag-red);
+}
+
+.tb-btn.is-muted {
+  color: var(--ink-3);
+}
+
+#soundBtn .icon-sound-off {
+  display: none;
+}
+
+#soundBtn.is-muted .icon-sound-on {
+  display: none;
+}
+
+#soundBtn.is-muted .icon-sound-off {
+  display: inline-block;
+}
+
+/* ==========================================================================
+   Main Stage & Elevated Board Housing
+   ========================================================================== */
+.stage {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 14px 20px 16px;
+}
+
+.board-case {
+  display: inline-flex;
+  flex-direction: column;
+  padding: 12px 12px 10px;
+  border-radius: 16px;
+  background: var(--case-bg);
+  border: 1px solid var(--case-border);
+  box-shadow: var(--case-shadow);
+  transition: background-color 180ms ease, border-color 180ms ease;
+  max-width: 100%;
+  max-height: 100%;
+}
+
+.board-case.is-shaken {
+  animation: boardThud 280ms cubic-bezier(0.36, 0.07, 0.19, 0.97);
+}
+
+.board-well {
+  position: relative;
+  padding: 7px;
+  border-radius: 11px;
+  background: var(--well-bg);
+  border: 1px solid var(--well-border);
+  box-shadow: var(--well-shadow);
+}
+
+.board-grid {
+  display: grid;
+  grid-template-columns: repeat(16, var(--cell-size));
+  gap: var(--cell-gap);
+  touch-action: manipulation;
+}
+
+/* ==========================================================================
+   Mechanical Keycap & Sunken Well Cells
+   ========================================================================== */
+.cell {
+  position: relative;
+  width: var(--cell-size);
+  height: var(--cell-size);
+  padding: 0;
+  margin: 0;
+  border-radius: clamp(4px, calc(var(--cell-size) * 0.16), 7px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-weight: 800;
+  font-size: calc(var(--cell-size) * 0.56);
+  line-height: 1;
+  cursor: pointer;
+  outline: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.cell:focus-visible {
+  z-index: 3;
+  box-shadow: 0 0 0 2px var(--n1);
+}
+
+/* Unrevealed Raised Keycap */
+.cell.is-closed {
+  background: linear-gradient(180deg, var(--cap-top) 0%, var(--cap-face) 100%);
+  border: 1px solid var(--cap-border);
+  box-shadow:
+    inset 0 1px 0 var(--cap-specular),
+    inset 0 -2px 0 var(--cap-lip),
+    0 2px 3px var(--cap-shadow);
+  transition: transform 65ms ease, background 100ms ease, border-color 100ms ease, box-shadow 65ms ease;
+}
+
+.cell.is-closed:hover {
+  background: linear-gradient(180deg, var(--cap-hover-top) 0%, var(--cap-hover-face) 100%);
+}
+
+.cell.is-closed:active:not(.is-flagged),
+.cell.is-closed.is-chord-preview {
+  transform: translateY(1.5px);
+  background: var(--cap-press-bg);
+  box-shadow:
+    inset 0 1px 2px var(--cap-press-shadow),
+    0 0 0 transparent;
+}
+
+.cell.is-closed.is-chord-preview {
+  background: linear-gradient(180deg, var(--cap-press-bg) 0%, var(--cap-press-bg) 100%);
+  border-color: var(--chord-border);
+  box-shadow:
+    inset 0 0 0 1px var(--chord-tint),
+    inset 0 1px 3px var(--cap-press-shadow);
+}
+
+/* Flagged Keycap */
+.cell.is-flagged {
+  border-color: var(--flag-red-border);
+}
+
+.cell.is-flagged .cell-svg {
+  animation: flagSnap 150ms cubic-bezier(0.22, 1.32, 0.36, 1);
+}
+
+/* Safe Hint Highlight */
+.cell.is-hint {
+  z-index: 2;
+  border-color: var(--hint-green);
+  box-shadow:
+    0 0 0 2px var(--hint-green),
+    0 0 0 5px var(--hint-glow),
+    inset 0 1px 0 var(--cap-specular),
+    inset 0 -2px 0 var(--cap-lip);
+  animation: hintPulse 1.15s ease-in-out infinite;
+}
+
+.cell.is-hint::after {
+  content: "";
+  position: absolute;
+  top: 3px;
+  right: 3px;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--hint-green);
+}
+
+/* Revealed Sunken Well */
+.cell.is-open {
+  background: var(--open-bg);
+  border: 1px solid var(--open-border);
+  box-shadow: inset 0 1px 2px var(--open-inset);
+  cursor: default;
+}
+
+.cell.is-open.has-num {
+  cursor: pointer;
+}
+
+.cell.is-open.has-num:hover {
+  border-color: var(--cap-border);
+}
+
+.cell.is-open.is-just-opened {
+  animation: wellReveal 170ms cubic-bezier(0.2, 0.85, 0.3, 1) var(--reveal-delay, 0ms) both;
+}
+
+/* Number Colors */
+.cell.n-1 { color: var(--n1); }
+.cell.n-2 { color: var(--n2); }
+.cell.n-3 { color: var(--n3); }
+.cell.n-4 { color: var(--n4); }
+.cell.n-5 { color: var(--n5); }
+.cell.n-6 { color: var(--n6); }
+.cell.n-7 { color: var(--n7); }
+.cell.n-8 { color: var(--n8); }
+
+/* Mine & Loss Feedback States */
+.cell.is-mine-shown {
+  background: var(--open-bg);
+  border: 1px solid var(--open-border);
+  box-shadow: inset 0 1px 2px var(--open-inset);
+  cursor: default;
+}
+
+.cell.is-exploded {
+  background: var(--exploded-bg);
+  border: 1px solid var(--exploded-border);
+  box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.25);
+  cursor: default;
+}
+
+.cell.is-wrong-flag {
+  background: var(--wrong-bg);
+  border: 1px solid var(--wrong-border);
+  box-shadow: inset 0 1px 2px var(--open-inset);
+  cursor: default;
+}
+
+/* SVG Glyphs Inside Cells */
+.cell-svg {
+  width: 64%;
+  height: 64%;
+  display: block;
+  pointer-events: none;
+}
+
+.cell.is-exploded .mine-body {
+  fill: #ffffff;
+}
+
+.cell.is-exploded .mine-spike {
+  stroke: #ffffff;
+}
+
+.cell.is-exploded .mine-sheen {
+  fill: var(--exploded-bg);
+}
+
+/* ==========================================================================
+   Tray Footer (Inline Micro-Status Bar)
+   ========================================================================== */
+.tray-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  height: 26px;
+  margin-top: 9px;
+  padding: 0 4px;
+  font-size: 12px;
+  color: var(--ink-2);
+}
+
+.tray-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.status-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  flex: 0 0 auto;
+  background: var(--ink-3);
+  transition: background-color 150ms ease;
+}
+
+.status-dot.is-playing {
+  background: var(--n1);
+}
+
+.status-dot.is-won {
+  background: var(--hint-green);
+}
+
+.status-dot.is-lost {
+  background: var(--flag-red);
+}
+
+.status-dot.is-hint {
+  background: var(--hint-green);
+}
+
+.tray-meta {
+  flex: 0 0 auto;
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  color: var(--ink-3);
+  white-space: nowrap;
+}
+
+/* ==========================================================================
+   Result Floating Card Overlay
+   ========================================================================== */
+.result-overlay {
+  position: absolute;
+  inset: 0;
+  border-radius: 10px;
+  background: var(--overlay-scrim);
+  backdrop-filter: blur(4px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 12;
+  animation: overlayFade 180ms ease;
+}
+
+.result-overlay[hidden] {
+  display: none;
+}
+
+.result-card {
+  width: min(328px, calc(100% - 24px));
+  padding: 20px 20px 18px;
+  border-radius: 14px;
+  background: var(--card-bg);
+  border: 1px solid var(--card-border);
+  box-shadow: var(--card-shadow);
+  text-align: center;
+  animation: cardPop 210ms cubic-bezier(0.22, 1.15, 0.36, 1);
+}
+
+.result-badge {
+  width: 40px;
+  height: 40px;
+  margin: 0 auto 10px;
+  border-radius: 11px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.result-badge.is-win {
+  background: rgba(15, 138, 95, 0.14);
+  color: var(--hint-green);
+}
+
+.result-badge.is-loss {
+  background: var(--flag-red-soft);
+  color: var(--flag-red);
+}
+
+.result-title {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.result-sub {
+  margin: 5px 0 14px;
+  font-size: 12.5px;
+  color: var(--ink-2);
+}
+
+.result-stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.r-stat {
+  padding: 8px 6px;
+  border-radius: 9px;
+  background: var(--meter-bg);
+  border: 1px solid var(--meter-border);
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.r-stat-k {
+  font-size: 11px;
+  color: var(--ink-2);
+}
+
+.r-stat-v {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: 13.5px;
+  font-weight: 700;
+}
+
+.result-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.res-btn {
+  flex: 1;
+  height: 36px;
+  border-radius: 9px;
+  border: 1px solid var(--ctrl-border);
+  background: var(--ctrl-bg);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 120ms ease, transform 80ms ease, opacity 120ms ease;
+}
+
+.res-btn:hover {
+  background: var(--ctrl-bg-hover);
+}
+
+.res-btn:active {
+  transform: translateY(1px);
+}
+
+.res-btn.primary {
+  background: var(--ink-1);
+  border-color: var(--ink-1);
+  color: var(--ctrl-bg);
+}
+
+.res-btn.primary:hover {
+  opacity: 0.9;
+  background: var(--ink-1);
+}
+
+/* ==========================================================================
+   Animations & Reduced Motion
+   ========================================================================== */
+@keyframes wellReveal {
+  from {
+    transform: scale(0.92);
+    opacity: 0.55;
+  }
+  to {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+@keyframes flagSnap {
+  0% {
+    transform: scale(0.65) translateY(3px);
+  }
+  100% {
+    transform: scale(1) translateY(0);
+  }
+}
+
+@keyframes hintPulse {
+  0%, 100% {
+    box-shadow:
+      0 0 0 2px var(--hint-green),
+      0 0 0 4px var(--hint-glow),
+      inset 0 1px 0 var(--cap-specular),
+      inset 0 -2px 0 var(--cap-lip);
+  }
+  50% {
+    box-shadow:
+      0 0 0 2.5px var(--hint-green),
+      0 0 0 8px rgba(15, 138, 95, 0.08),
+      inset 0 1px 0 var(--cap-specular),
+      inset 0 -2px 0 var(--cap-lip);
+  }
+}
+
+@keyframes boardThud {
+  0%, 100% { transform: translate3d(0, 0, 0); }
+  20% { transform: translate3d(-4px, 1px, 0); }
+  45% { transform: translate3d(4px, -1px, 0); }
+  70% { transform: translate3d(-2px, 0, 0); }
+}
+
+@keyframes overlayFade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes cardPop {
+  from { opacity: 0; transform: translateY(6px) scale(0.97); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* ==========================================================================
+   Compact Desktop Breakpoints (1280×800 / 1366×768 / Narrower)
+   ========================================================================== */
+@media (max-width: 1220px) {
+  .topbar {
+    padding: 0 12px;
+    gap: 8px;
+  }
+
+  .topbar-group {
+    gap: 6px;
+  }
+
+  .tb-link,
+  .tb-btn,
+  .meter-pill {
+    padding: 0 8px;
+    font-size: 12px;
+  }
+
+  .meter-best .meter-label {
+    display: none;
+  }
+}
+
+@media (max-width: 960px) {
+  .topbar {
+    height: auto;
+    flex-wrap: wrap;
+    padding: 8px 12px;
+    row-gap: 6px;
+  }
+
+  .stage {
+    padding: 10px 12px 12px;
+  }
+
+  .tray-meta {
+    display: none;
+  }
+}

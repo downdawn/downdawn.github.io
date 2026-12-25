@@ -556,7 +556,55 @@ function getCandidates(board, stone, limit = 14) {
   return list.slice(0, limit);
 }
 
+function computeEasyMove(board, aiStone) {
+  const oppStone = aiStone === 1 ? 2 : 1;
+  const cands = getCandidates(board, aiStone, 24);
+  if (cands.length === 1) return { r: cands[0].r, c: cands[0].c };
+
+  // 自己已经四连时直接成五
+  for (const m of cands) {
+    if (m.atk >= 100000) return { r: m.r, c: m.c };
+  }
+  // 玩家已经四连时大概率会堵（保留约 20% 走神失误，避免过于铁壁）
+  for (const m of cands) {
+    if (m.def >= 100000 && Math.random() < 0.8) return { r: m.r, c: m.c };
+  }
+
+  // 休闲陪练：只在现有棋子紧邻 1 格内落子，凭简单感觉连子，不刻意算活三和双杀
+  const near = [];
+  for (let r = 0; r < SIZE; r++) {
+    for (let c = 0; c < SIZE; c++) {
+      if (board[r][c] !== 0) continue;
+      let ownAdj = 0;
+      let oppAdj = 0;
+      for (let dr = -1; dr <= 1; dr++) {
+        for (let dc = -1; dc <= 1; dc++) {
+          if (dr === 0 && dc === 0) continue;
+          const nr = r + dr;
+          const nc = c + dc;
+          if (nr < 0 || nr >= SIZE || nc < 0 || nc >= SIZE) continue;
+          if (board[nr][nc] === aiStone) ownAdj++;
+          else if (board[nr][nc] === oppStone) oppAdj++;
+        }
+      }
+      if (ownAdj + oppAdj === 0) continue;
+      const centerBonus = (14 - (Math.abs(r - 7) + Math.abs(c - 7))) * 0.6;
+      const casualScore = ownAdj * 14 + oppAdj * 7 + centerBonus + Math.random() * 28;
+      near.push({ r, c, casualScore });
+    }
+  }
+  if (!near.length) return { r: cands[0].r, c: cands[0].c };
+  near.sort((a, b) => b.casualScore - a.casualScore);
+  const pool = near.slice(0, Math.min(5, near.length));
+  const pick = pool[Math.floor(Math.random() * pool.length)];
+  return { r: pick.r, c: pick.c };
+}
+
 function computeBestMove(board, aiStone, difficulty = 'normal') {
+  if (difficulty === 'easy') {
+    return computeEasyMove(board, aiStone);
+  }
+
   const oppStone = aiStone === 1 ? 2 : 1;
   const cands = getCandidates(board, aiStone, difficulty === 'hard' ? 14 : 10);
   if (cands.length === 1) return { r: cands[0].r, c: cands[0].c };
@@ -574,17 +622,22 @@ function computeBestMove(board, aiStone, difficulty = 'normal') {
     if (m.atk >= 15000) return { r: m.r, c: m.c };
   }
 
-  // 休闲档：取前 3 候选中带轻度随机，好上手有成就感
-  if (difficulty === 'easy') {
-    const top = cands.slice(0, 3);
-    if (top[0].def >= 15000) return { r: top[0].r, c: top[0].c };
-    const pick = top[Math.floor(Math.random() * top.length)];
-    return { r: pick.r, c: pick.c };
+  // 进阶档：单步战术估值（会堵直三与抢攻，但给玩家留出双三/冲四活三破局空间）
+  if (difficulty === 'normal') {
+    for (const m of cands) {
+      if (m.def >= 15000) return { r: m.r, c: m.c };
+    }
+    if (cands.length >= 2 && cands[0].score < 6000 && Math.random() < 0.28) {
+      const idx = cands.length >= 3 && Math.random() < 0.35 ? 2 : 1;
+      return { r: cands[idx].r, c: cands[idx].c };
+    }
+    return { r: cands[0].r, c: cands[0].c };
   }
 
-  const maxDepth = difficulty === 'hard' ? 4 : 2;
-  const deadline = performance.now() + (difficulty === 'hard' ? 240 : 120);
-  const branchCap = difficulty === 'hard' ? 10 : 8;
+  // 大师档：4 层 Alpha-Beta 深算
+  const maxDepth = 4;
+  const deadline = performance.now() + 240;
+  const branchCap = 10;
 
   function alphaBeta(depth, alpha, beta, maximizing) {
     if (depth === 0 || performance.now() > deadline) {

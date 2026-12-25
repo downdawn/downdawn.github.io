@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>合成技术栈 · Tech Stack Suika — Dylan</title>
+  <meta name="description" content="纯前端物理合成游戏：从 HTML 一路合成到 AI Agent，零依赖、高帧率刚体物理、明暗双主题即开即玩。" />
+  <link
+    rel="icon"
+    href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%236D28D9'/%3E%3Cstop offset='100%25' stop-color='%23F59E0B'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='32' height='32' rx='8' fill='%23F4F1EA'/%3E%3Ccircle cx='16' cy='16' r='11.5' fill='url(%23g)'/%3E%3Cellipse cx='12.5' cy='11.5' rx='4.2' ry='2.4' transform='rotate(-26 12.5 11.5)' fill='rgba(255,255,255,0.45)'/%3E%3Ctext x='16' y='20' text-anchor='middle' font-family='monospace' font-weight='700' font-size='9' fill='%23FFF'%3EAI%3C/text%3E%3C/svg%3E"
+  />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600;700&family=Noto+Sans+SC:wght@400;500;600;700;900&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <main class="studio-shell">
+    <!-- 中央主舞台：温润橡木玻璃投球容器 -->
+    <section class="jar-stage" aria-label="合成技术栈游戏容器">
+      <div class="oak-cradle" id="oakCradle">
+        <div class="glass-rim" aria-hidden="true"></div>
+        <div class="canvas-viewport">
+          <canvas
+            id="gameCanvas"
+            width="420"
+            height="600"
+            aria-label="合成技术栈物理画布，移动鼠标瞄准，点击投放球体"
+          ></canvas>
+
+          <!-- 溢出结算浮层 -->
+          <div class="gameover-overlay" id="gameOverOverlay" hidden role="dialog" aria-modal="true" aria-labelledby="gameoverTitle">
+            <div class="gameover-card">
+              <div class="gameover-head">
+                <h2 id="gameoverTitle">容器已满</h2>
+                <span class="new-best-pill" id="finalBestBadge" hidden>新纪录</span>
+              </div>
+
+              <div class="gameover-score-block">
+                <span class="meta-label">本局得分</span>
+                <strong class="mono gameover-score" id="finalScore">0</strong>
+              </div>
+
+              <div class="gameover-stats">
+                <div class="gameover-stat-box">
+                  <span class="meta-label">最高进化</span>
+                  <div class="highest-row">
+                    <span class="highest-orb" id="finalHighestOrb" aria-hidden="true"></span>
+                    <strong id="finalHighestName" class="mono">HTML</strong>
+                  </div>
+                </div>
+                <div class="gameover-stat-box">
+                  <span class="meta-label">合成次数</span>
+                  <strong id="finalMerges" class="mono">0</strong>
+                </div>
+              </div>
+
+              <button type="button" class="btn-primary btn-full" id="overlayRestartBtn">再来一局</button>
+            </div>
+          </div>
+        </div>
+        <div class="oak-base-bar" aria-hidden="true"></div>
+      </div>
+    </section>
+
+    <!-- 右侧紧凑工坊面板 -->
+    <aside class="studio-panel" aria-label="游戏信息与控制面板">
+      <nav class="top-nav" aria-label="站点导航">
+        <a class="nav-chip" href="../games/" title="浏览全部小游戏">🎮 全部游戏</a>
+        <a class="nav-chip" href="https://github.com/downdawn" target="_blank" rel="noopener noreferrer">GitHub</a>
+        <button
+          type="button"
+          class="nav-chip icon-chip"
+          id="themeBtn"
+          title="切换明暗工坊主题"
+          aria-label="切换明暗主题"
+        >◐</button>
+      </nav>
+
+      <header class="brand-header">
+        <div class="brand-title-row">
+          <h1>合成技术栈</h1>
+          <span class="combo-pill mono" id="comboBadge" aria-live="polite" hidden>×2 连击</span>
+        </div>
+        <p class="brand-desc">同级相撞升级，从 HTML 一路合成 AI Agent。</p>
+      </header>
+
+      <!-- 计分 + 下一个球预览 -->
+      <section class="hud-grid" aria-label="得分与下一个预告">
+        <div class="score-card">
+          <div class="score-primary">
+            <span class="meta-label">当前得分</span>
+            <strong class="mono score-num" id="scoreValue">0</strong>
+          </div>
+          <div class="score-best">
+            <span class="meta-label">最高纪录</span>
+            <strong class="mono best-num" id="bestScoreValue">0</strong>
+          </div>
+        </div>
+
+        <div class="next-card">
+          <span class="meta-label">下一个</span>
+          <canvas id="nextCanvas" width="60" height="60" aria-label="下一个待投放技术栈"></canvas>
+          <span class="next-name mono" id="nextTierName">HTML</span>
+        </div>
+      </section>
+
+      <!-- 11 级完整进化图鉴 -->
+      <section class="ladder-section" aria-label="技术栈进化图鉴">
+        <div class="ladder-head">
+          <span class="ladder-title">进化图鉴</span>
+          <span class="ladder-progress mono" id="unlockedCount">1 / 11</span>
+        </div>
+        <ol class="ladder-grid" id="ladderGrid"></ol>
+      </section>
+
+      <!-- 控制按钮 -->
+      <div class="action-bar">
+        <button type="button" class="btn-primary" id="restartBtn">重新开始</button>
+        <button type="button" class="btn-secondary" id="soundBtn" aria-pressed="true">音效：开</button>
+      </div>
+
+      <footer class="panel-foot">
+        <span>移动瞄准 · 点击 / 空格投放</span>
+      </footer>
+    </aside>
+  </main>
+
+  <script type="module" src="./game.js"></script>
+</body>
+</html>
