@@ -3,55 +3,80 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>弹球打砖块 · 肉鸽连弹 — Dylan</title>
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23181e2e'/%3E%3Crect x='4' y='5' width='11' height='7' rx='2.5' fill='%23ff6b6b'/%3E%3Crect x='17' y='5' width='11' height='7' rx='2.5' fill='%23f59e0b'/%3E%3Crect x='4' y='14' width='11' height='7' rx='2.5' fill='%2314b8a6'/%3E%3Ccircle cx='22.5' cy='17.5' r='3.5' fill='%2334d399'/%3E%3Ccircle cx='16' cy='26' r='3.2' fill='%23f8fafc'/%3E%3C/svg%3E" />
-  <meta name="description" content="肉鸽弹球打砖块：瞄准连发、吃球滚雪球、触发激光横扫，纯前端零依赖 HTML5 Canvas 街机体验。" />
+  <title>挡板打砖块 · 经典街机 — Dylan</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23171d2e'/%3E%3Crect x='3.5' y='4.5' width='7.5' height='4.5' rx='1.5' fill='%23ff5e6c'/%3E%3Crect x='12.25' y='4.5' width='7.5' height='4.5' rx='1.5' fill='%23ff9447'/%3E%3Crect x='21' y='4.5' width='7.5' height='4.5' rx='1.5' fill='%23facc15'/%3E%3Crect x='5.5' y='10.5' width='9.5' height='4.5' rx='1.5' fill='%2310b981'/%3E%3Crect x='17' y='10.5' width='9.5' height='4.5' rx='1.5' fill='%2338bdf8'/%3E%3Ccircle cx='18.5' cy='19.5' r='2.8' fill='%23ffffff'/%3E%3Crect x='8' y='24.5' width='16' height='3.5' rx='1.75' fill='%2338bdf8'/%3E%3C/svg%3E" />
+  <meta name="description" content="经典挡板打砖块（Arkanoid）：精准控角反弹、4种经典掉落道具、6大手工彩砖关卡与爆炸连锁，纯前端 HTML5 Canvas 街机体验。" />
   <link rel="stylesheet" href="./styles.css" />
 </head>
 <body>
   <main class="arcade-shell">
-    <!-- 中央主舞台：街机弹球场 -->
-    <section class="playfield-stage" aria-label="弹球打砖块游戏画布">
+    <!-- 中央主舞台：480×600 经典街机画布 -->
+    <section class="playfield-stage" aria-label="挡板打砖块游戏画布">
       <div class="cabinet-bezel">
         <div class="canvas-wrap">
           <canvas
             id="gameCanvas"
-            width="440"
+            width="480"
             height="600"
-            aria-label="弹球打砖块棋盘：移动或拖拽瞄准，点击或松手发射弹球"
+            aria-label="经典挡板打砖块画布：移动鼠标或按左右方向键控制挡板，点击或按空格发射弹球"
           ></canvas>
 
-          <!-- 2× 加速浮标 -->
-          <div class="speed-pill" id="speedPill" hidden aria-live="polite">
-            <span class="speed-dot" aria-hidden="true"></span>
-            <span id="speedPillText">2× 自动加速</span>
+          <!-- 暂停浮层 -->
+          <div class="stage-overlay" id="pauseOverlay" hidden role="dialog" aria-modal="true" aria-labelledby="pauseTitle">
+            <div class="overlay-card compact-card">
+              <div class="overlay-eyebrow">PAUSED</div>
+              <h2 id="pauseTitle">游戏已暂停</h2>
+              <p class="overlay-sub">按 <kbd class="inline-kbd">P</kbd> 或点击下方按钮继续对战</p>
+              <button type="button" class="act-btn primary overlay-cta" id="resumeOverlayBtn">
+                继续游戏
+              </button>
+            </div>
           </div>
 
-          <!-- 结算浮层 -->
-          <div class="gameover-overlay" id="gameoverOverlay" hidden role="dialog" aria-modal="true" aria-labelledby="goTitle">
-            <div class="gameover-card">
+          <!-- 过关横幅浮层 -->
+          <div class="stage-overlay stage-clear-overlay" id="stageClearOverlay" hidden role="status" aria-live="polite">
+            <div class="overlay-card clear-card">
+              <div class="clear-badge">STAGE CLEAR</div>
+              <h2 id="clearTitle">第 1 关通关！</h2>
+              <p class="overlay-sub" id="clearBonusText">通关奖励 +1,100</p>
+              <div class="next-stage-preview">
+                <span class="next-k">下一关</span>
+                <strong id="nextStageName">第 2 关 · 钻石堡垒</strong>
+              </div>
+              <div class="clear-progress-track" aria-hidden="true">
+                <div class="clear-progress-fill" id="clearProgressFill"></div>
+              </div>
+              <button type="button" class="act-btn primary overlay-cta" id="nextStageBtn">
+                立即进入下一关
+              </button>
+            </div>
+          </div>
+
+          <!-- 游戏结束浮层 -->
+          <div class="stage-overlay" id="gameoverOverlay" hidden role="dialog" aria-modal="true" aria-labelledby="goTitle">
+            <div class="overlay-card">
               <div class="go-head">
-                <h2 id="goTitle">防线失守</h2>
+                <h2 id="goTitle">挑战结束</h2>
                 <span class="record-badge" id="newRecordBadge" hidden>新纪录</span>
               </div>
-              <p class="go-sub">砖块触及底部警戒线，本局挑战结束</p>
+              <p class="overlay-sub" id="goSubtitle">所有生命已耗尽，本局战绩已记录</p>
 
               <div class="go-stats">
                 <div class="go-stat">
-                  <span class="go-k">到达回合</span>
-                  <strong class="mono" id="goRound">1</strong>
+                  <span class="go-k">本局得分</span>
+                  <strong class="mono" id="goScore">0</strong>
                 </div>
                 <div class="go-stat">
-                  <span class="go-k">最高球数</span>
-                  <strong class="mono" id="goMaxBalls">1</strong>
+                  <span class="go-k">到达关卡</span>
+                  <strong class="mono" id="goStage">1</strong>
                 </div>
                 <div class="go-stat">
                   <span class="go-k">历史最高</span>
-                  <strong class="mono" id="goBestRound">1</strong>
+                  <strong class="mono" id="goBestScore">0</strong>
                 </div>
               </div>
 
-              <button type="button" class="act-btn primary go-restart-btn" id="goRestartBtn">
+              <button type="button" class="act-btn primary overlay-cta" id="goRestartBtn">
                 再来一局
               </button>
             </div>
@@ -60,7 +85,7 @@
       </div>
     </section>
 
-    <!-- 右侧紧凑控制边栏 -->
+    <!-- 右侧紧凑街机 HUD 边栏 (~290px) -->
     <aside class="hud-panel" aria-label="游戏信息与控制">
       <nav class="top-links" aria-label="页面导航">
         <a class="nav-chip" href="../games/" title="返回全部游戏">🎮 全部游戏</a>
@@ -75,73 +100,95 @@
       </nav>
 
       <header class="title-block">
-        <h1>弹球打砖块</h1>
-        <p class="subtitle">肉鸽连弹 · 吃球滚雪球，激光清全屏</p>
+        <div class="title-row">
+          <h1>挡板打砖块</h1>
+          <span class="stage-pill" id="stageNameBadge">1 · 彩虹阶梯</span>
+        </div>
       </header>
 
-      <!-- 当前回合状态条 -->
-      <section class="status-pill" id="statusBanner" aria-live="polite">
-        <span class="status-led" id="statusLed" aria-hidden="true"></span>
-        <div class="status-copy">
-          <strong id="statusTitle">准备发射</strong>
-          <span id="statusSub">瞄准缺口，让弹球在顶区多反弹</span>
+      <!-- 核心四项统计（得分 / 最高分 / 关卡 / 生命） -->
+      <section class="stats-grid" aria-label="对局统计">
+        <div class="stat-cell">
+          <span class="stat-label">得分</span>
+          <strong class="mono" id="scoreVal">0</strong>
+        </div>
+        <div class="stat-cell">
+          <span class="stat-label">最高分</span>
+          <strong class="mono" id="bestScoreVal">0</strong>
+        </div>
+        <div class="stat-cell">
+          <span class="stat-label">关卡</span>
+          <strong class="mono" id="stageVal">1 / 6</strong>
+        </div>
+        <div class="stat-cell">
+          <span class="stat-label">生命</span>
+          <div class="lives-hearts" id="livesVal" aria-label="剩余 3 条生命">
+            <span class="heart is-alive" aria-hidden="true">♥</span>
+            <span class="heart is-alive" aria-hidden="true">♥</span>
+            <span class="heart is-alive" aria-hidden="true">♥</span>
+          </div>
         </div>
       </section>
 
-      <!-- 核心三项数据 -->
-      <div class="stats-grid" aria-label="对局统计">
-        <div class="stat-cell">
-          <span class="stat-label">回合</span>
-          <strong class="mono" id="roundVal">1</strong>
+      <!-- 四大经典掉落道具图例 + 实时倒计时条 -->
+      <section class="powerup-legend" aria-label="掉落道具与生效状态">
+        <div class="legend-head">
+          <span>掉落道具</span>
+          <span class="legend-sub mono" id="ballCounterBadge">1 球</span>
         </div>
-        <div class="stat-divider" aria-hidden="true"></div>
-        <div class="stat-cell">
-          <span class="stat-label">弹球</span>
-          <div class="ball-stat-val">
-            <strong class="mono" id="ballCountVal">1</strong>
-            <span class="pending-badge mono" id="pendingBallsBadge" hidden>+0</span>
-          </div>
-        </div>
-        <div class="stat-divider" aria-hidden="true"></div>
-        <div class="stat-cell">
-          <span class="stat-label">最高回合</span>
-          <strong class="mono" id="bestRoundVal">1</strong>
-        </div>
-      </div>
 
-      <!-- 道具说明（极简一行图示） -->
-      <div class="orb-legend" aria-label="道具说明">
-        <div class="legend-item">
-          <span class="orb-dot orb-plus" aria-hidden="true">+1</span>
-          <span>永久增加 1 颗弹球</span>
+        <div class="buff-row" id="buffRowMultiball" data-buff="multiball">
+          <div class="buff-main">
+            <span class="pill-badge pill-multi" aria-hidden="true">×3</span>
+            <span class="buff-name">多球裂变</span>
+            <span class="buff-meta mono" id="buffMetaMultiball">最多 12 球</span>
+          </div>
+          <div class="buff-track"><div class="buff-fill fill-multi" id="buffBarMultiball"></div></div>
         </div>
-        <div class="legend-item">
-          <span class="orb-dot orb-laser" aria-hidden="true">⚡</span>
-          <span>穿透触发横/竖激光横扫</span>
+
+        <div class="buff-row" id="buffRowWide" data-buff="wide">
+          <div class="buff-main">
+            <span class="pill-badge pill-wide" aria-hidden="true">↔</span>
+            <span class="buff-name">加宽挡板</span>
+            <span class="buff-meta mono" id="buffMetaWide">14s</span>
+          </div>
+          <div class="buff-track"><div class="buff-fill fill-wide" id="buffBarWide"></div></div>
         </div>
-      </div>
+
+        <div class="buff-row" id="buffRowFireball" data-buff="fireball">
+          <div class="buff-main">
+            <span class="pill-badge pill-fire" aria-hidden="true">🔥</span>
+            <span class="buff-name">穿透火球</span>
+            <span class="buff-meta mono" id="buffMetaFireball">8s</span>
+          </div>
+          <div class="buff-track"><div class="buff-fill fill-fire" id="buffBarFireball"></div></div>
+        </div>
+
+        <div class="buff-row" id="buffRowLaser" data-buff="laser">
+          <div class="buff-main">
+            <span class="pill-badge pill-laser" aria-hidden="true">⚡</span>
+            <span class="buff-name">双管激光</span>
+            <span class="buff-meta mono" id="buffMetaLaser">10s</span>
+          </div>
+          <div class="buff-track"><div class="buff-fill fill-laser" id="buffBarLaser"></div></div>
+        </div>
+      </section>
 
       <!-- 核心操作区 -->
-      <div class="controls-area">
-        <button
-          type="button"
-          class="act-btn recall-btn"
-          id="recallBtn"
-          disabled
-          title="快速收回全部弹球进入下一回合 (空格)"
-        >
-          <span>一键收回</span>
-          <kbd class="kbd-hint">Space</kbd>
+      <section class="controls-area" aria-label="游戏控制">
+        <button type="button" class="act-btn primary pause-btn" id="pauseBtn" title="暂停或继续游戏 (P)">
+          <span id="pauseBtnText">暂停游戏</span>
+          <kbd class="kbd-hint">P</kbd>
         </button>
 
         <div class="secondary-actions">
           <button type="button" class="act-btn" id="restartBtn">重开一局</button>
           <button type="button" class="act-btn" id="soundBtn" aria-pressed="true">音效：开</button>
         </div>
-      </div>
+      </section>
 
-      <footer class="aim-tip">
-        <p>画布内移动或拖拽瞄准，点击/松手连发；6 秒自动 2× 加速。</p>
+      <footer class="control-tip">
+        <p>鼠标 / <code>←→</code> / <code>AD</code> 移板 · 点击或空格发球</p>
       </footer>
     </aside>
   </main>

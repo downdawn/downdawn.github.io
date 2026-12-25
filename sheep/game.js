@@ -48,9 +48,9 @@ const LEVEL_CONFIGS = {
   2: {
     id: 2,
     name: '第 2 关 · 正式加班',
-    meta: '63 张牌 · 7 种图案 · 5 层叠牌 + 左右盲盒',
-    totalTiles: 63,
-    typeCount: 7,
+    meta: '72 张牌 · 8 种图案 · 6 层叠牌 + 左右盲盒',
+    totalTiles: 72,
+    typeCount: 8,
     dockBudget: 4,
     hasSideStacks: true,
     buildSlots: buildLevel2Slots,
@@ -122,7 +122,7 @@ function buildLevel1Slots() {
   return slots;
 }
 
-/** 第 2 关：63 张 = 5 层中心蝶形叠牌（51） + 左右盲盒各 6 张（12） */
+/** 第 2 关：72 张 = 6 层中心蝶形叠牌（60） + 左右盲盒各 6 张（12） */
 function buildLevel2Slots() {
   const slots = [];
 
@@ -144,20 +144,27 @@ function buildLevel2Slots() {
     }
   }
 
-  // Layer 2 (9 张): 3×3
+  // Layer 2 (9 张): 3×3 实心层
   const l2 = [];
   for (const r of [-1, 0, 1]) {
     for (const c of [-1, 0, 1]) l2.push([c, r]);
   }
 
-  // Layer 3 (4 张): 2×2 半错位
+  // Layer 3 (9 张): 半错位加厚中层（3×3 交错压叠）
   const l3 = [
+    [-1, -1], [0, -1], [1, -1],
+    [-1, 0],  [0, 0],  [1, 0],
+    [-1, 1],  [0, 1],  [1, 1],
+  ];
+
+  // Layer 4 (4 张): 2×2 半错位
+  const l4 = [
     [-0.5, -0.5], [0.5, -0.5],
     [-0.5, 0.5],  [0.5, 0.5],
   ];
 
-  // Layer 4 (5 张): X 形顶冠
-  const l4 = [
+  // Layer 5 (5 张): X 形顶冠
+  const l5 = [
     [-1, -1], [1, -1],
     [0, 0],
     [-1, 1],  [1, 1],
@@ -168,6 +175,7 @@ function buildLevel2Slots() {
   addGridLayer(slots, l2, 2);
   addGridLayer(slots, l3, 3);
   addGridLayer(slots, l4, 4);
+  addGridLayer(slots, l5, 5);
   addSideStacks(slots, 6, 7);
   return slots;
 }

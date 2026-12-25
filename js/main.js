@@ -1090,8 +1090,23 @@ function boot() {
         spawnAcc = 0;
         const obsLane = Math.floor(Math.random() * 3);
         spawnObstacle(obsLane, -78);
-        const fishLane = (obsLane + 1 + Math.floor(Math.random() * 2)) % 3;
-        spawnFish(fishLane, -78 - Math.random() * 6, Math.random() < 0.2);
+
+        // 260m 之后偶发双道障碍（始终保留 1 条安全通道）并在安全道刷金鱼或三连鱼奖励
+        if (distance > 260 && Math.random() < 0.36) {
+          const secondObsLane = (obsLane + 1 + Math.floor(Math.random() * 2)) % 3;
+          const safeLane = 3 - obsLane - secondObsLane;
+          spawnObstacle(secondObsLane, -78);
+          if (Math.random() < 0.45) {
+            spawnFish(safeLane, -75, false);
+            spawnFish(safeLane, -79.5, true);
+            spawnFish(safeLane, -84, false);
+          } else {
+            spawnFish(safeLane, -78, true);
+          }
+        } else {
+          const fishLane = (obsLane + 1 + Math.floor(Math.random() * 2)) % 3;
+          spawnFish(fishLane, -78 - Math.random() * 6, Math.random() < 0.22);
+        }
       }
 
       for (let i = activeEntities.length - 1; i >= 0; i--) {
